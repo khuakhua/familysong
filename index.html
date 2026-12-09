@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nhật Ký Âm Nhạc Gia Đình — Thanh Trúc &amp; Thảo Nguyên</title>
+  <style>
+    :root {
+      --bg: #fdf8f2;
+      --surface: #ffffff;
+      --surface-soft: #fff7ed;
+      --accent: #c2410c;
+      --accent-soft: #ffedd5;
+      --gold: #b45309;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #fed7aa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #9a3412, #ea580c, #f59e0b);
+      color: #fff;
+      padding: 24px 20px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(154, 52, 18, 0.18);
+      margin-bottom: 16px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    .hero p { margin: 0; font-size: 0.92rem; opacity: 0.95; }
+    .controls {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.98rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid #ffedd5;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(28, 25, 23, 0.05);
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .tag.special {
+      background: #fef3c7;
+      color: var(--gold);
+    }
+    h2 { margin: 6px 0 8px; font-size: 1.35rem; color: var(--accent); }
+    .hook {
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 14px;
+      font-size: 0.98rem;
+    }
+    .quote {
+      background: var(--surface-soft);
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 0 12px 12px 0;
+      font-style: italic;
+      margin-bottom: 14px;
+    }
+    .style-note {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    button, a.btn {
+      appearance: none;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--accent-soft); color: var(--accent); }
+    .lyrics {
+      white-space: pre-line;
+      background: #fafaf9;
+      border: 1px solid #e7e5e4;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 1.02rem;
+    }
+    .prompt-box {
+      margin-top: 16px;
+      background: #1c1917;
+      color: #f5f5f4;
+      padding: 14px;
+      border-radius: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      overflow-x: auto;
+    }
+    .status { font-size: 0.85rem; color: var(--muted); margin-top: 8px; min-height: 1.2em; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <h1>🎵 Nhật Ký Âm Nhạc Gia Đình</h1>
+      <p>Mỗi ngày một bài hát — Bình an, yêu thương &amp; gắn kết gia đình</p>
+    </header>
+
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="Tìm theo tên bài hát hoặc ngày (vd: 2026-12-09 hoặc bình an)..." oninput="filterList()" />
+      <select id="songSelect" onchange="loadSong(this.value)"></select>
+    </div>
+
+    <main id="card" class="card" style="display:none;">
+      <div class="tags">
+        <span id="dateTag" class="tag"></span>
+        <span id="genreTag" class="tag"></span>
+        <span id="specialTag" class="tag special" style="display:none;">✨ Ngày đặc biệt</span>
+      </div>
+      <h2 id="title"></h2>
+      <div id="hook" class="hook"></div>
+      <div id="message" class="quote"></div>
+      <div id="mood" class="style-note"></div>
+
+      <div class="actions">
+        <button class="btn-primary" onclick="toggleSpeak()">🔊 Nghe đọc lời</button>
+        <button class="btn-secondary" onclick="copyPrompt()">📋 Copy Prompt</button>
+        <a id="downloadMd" class="btn btn-secondary" download>⬇️ Tải file .MD</a>
+      </div>
+
+      <div id="lyrics" class="lyrics"></div>
+      <div id="promptBox" class="prompt-box"></div>
+      <div id="status" class="status"></div>
+    </main>
+  </div>
+
+  <script>
+    let allSongs = [];
+    let currentData = null;
+
+    async function init() {
+      try {
+        const res = await fetch('songs/index.json?v=' + Date.now());
+        if (!res.ok) throw new Error('Không tìm thấy danh sách bài hát');
+        allSongs = await res.json();
+        renderSelect(allSongs);
+        if (allSongs.length > 0) {
+          await loadSong(allSongs[0].file);
+        } else {
+          document.getElementById('status').innerText = 'Chưa có bài hát nào. Hãy chạy workflow trên GitHub.';
+        }
+      } catch (err) {
+        document.getElementById('songSelect').innerHTML = '<option>Chưa có dữ liệu bài hát</option>';
+      }
+    }
+
+    function renderSelect(list) {
+      const sel = document.getElementById('songSelect');
+      if (!list.length) {
+        sel.innerHTML = '<option>Không có bài hát khớp từ khóa</option>';
+        return;
+      }
+      sel.innerHTML = list.map(item =>
+        `<option value="${item.file}">${item.display_date} — ${item.title}</option>`
+      ).join('');
+    }
+
+    function filterList() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = allSongs.filter(item =>
+        (item.title || '').toLowerCase().includes(q) ||
+        (item.display_date || '').toLowerCase().includes(q) ||
+        (item.date || '').toLowerCase().includes(q) ||
+        (item.subtitle_hook || '').toLowerCase().includes(q)
+      );
+      renderSelect(filtered);
+      if (filtered.length > 0) {
+        loadSong(filtered[0].file);
+      }
+    }
+
+    async function loadSong(file) {
+      if (!file) return;
+      window.speechSynthesis?.cancel();
+      const res = await fetch('songs/' + file + '?v=' + Date.now());
+      currentData = await res.json();
+
+      document.getElementById('card').style.display = 'block';
+      document.getElementById('dateTag').innerText = '📅 ' + currentData.display_date;
+      document.getElementById('genreTag').innerText = '🎼 ' + currentData.genre_bpm;
+      document.getElementById('specialTag').style.display = currentData.is_special_day ? 'inline-block' : 'none';
+      document.getElementById('title').innerText = currentData.title;
+      document.getElementById('hook').innerText = '✨ "' + currentData.subtitle_hook + '"';
+      document.getElementById('message').innerText = currentData.family_message;
+      document.getElementById('mood').innerText = 'Giai điệu & cảm xúc: ' + currentData.mood_and_style;
+      document.getElementById('lyrics').innerText = currentData.lyrics;
+      document.getElementById('promptBox').innerText = currentData.music_prompt_en;
+
+      const mdName = file.replace('.json', '.md');
+      const dl = document.getElementById('downloadMd');
+      dl.href = 'songs/' + mdName;
+      dl.setAttribute('download', mdName);
+      document.getElementById('status').innerText = '';
+    }
+
+    function toggleSpeak() {
+      if (!currentData || !('speechSynthesis' in window)) {
+        document.getElementById('status').innerText = 'Trình duyệt này chưa hỗ trợ đọc lời tự động.';
+        return;
+      }
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        document.getElementById('status').innerText = 'Đã dừng đọc lời.';
+        return;
+      }
+      const cleanText = `${currentData.title}. ${currentData.family_message}. ${currentData.lyrics.replace(/\[[^\]]+\]/g, '')}`;
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      utter.lang = 'vi-VN';
+      utter.rate = 0.95;
+      utter.onend = () => {
+        document.getElementById('status').innerText = 'Đã đọc xong lời bài hát.';
+      };
+      window.speechSynthesis.speak(utter);
+      document.getElementById('status').innerText = 'Đang đọc lời bài hát...';
+    }
+
+    async function copyPrompt() {
+      if (!currentData) return;
+      await navigator.clipboard.writeText(currentData.music_prompt_en);
+      document.getElementById('status').innerText = 'Đã sao chép Music Prompt vào bộ nhớ tạm.';
+    }
+
+    init();
+  </script>
+</body>
+</html>
